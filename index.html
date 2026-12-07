@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google" content="notranslate" />
+  <title>CHAT PULSE // Present Continuous Live</title>
+  <style>
+    :root {
+      --bg-base: #060913;
+      --glass-bg: rgba(15, 23, 42, 0.82);
+      --glass-border: rgba(148, 163, 184, 0.18);
+      --cyan: #22d3ee;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --amber: #fbbf24;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.45;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatOrb 10s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: #0284c7;
+      top: -60px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: #6366f1;
+      bottom: -80px;
+      right: -60px;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(25px, 20px) scale(1.1); }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      padding: 13px 16px;
+      background: rgba(9, 13, 26, 0.8);
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, var(--cyan), var(--indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .live-beacon {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: beacon 1.5s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes beacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.35); }
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 5px 9px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-primary);
+    }
+
+    .lives-pill {
+      letter-spacing: 1px;
+      font-size: 0.82rem;
+    }
+
+    .combo-pill {
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .combo-boost {
+      transform: scale(1.22);
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.35);
+    }
+
+    .sound-btn {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-secondary);
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    /* Timer Bar */
+    .timer-rail {
+      width: 100%;
+      height: 5px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--indigo), var(--cyan));
+      box-shadow: 0 0 10px var(--cyan);
+      transition: width 0.1s linear;
+    }
+
+    /* View Screens */
+    .view {
+      padding: 22px 18px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .view.active {
+      display: flex;
+      animation: viewIn 0.3s ease;
+    }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Start View */
+    .hero-panel {
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    .chip-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .main-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 20%, #38bdf8 60%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub-desc {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    /* Name Input Box */
+    .name-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .name-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      padding-left: 4px;
+    }
+
+    .name-input {
+      width: 100%;
+      background: rgba(9, 13, 26, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+      user-select: text;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .name-input::placeholder {
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .name-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      background: rgba(9, 13, 26, 0.65);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 13px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .feature-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .cta-btn {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1, #8b5cf6);
+      background-size: 200% 200%;
+      animation: gradShift 4s ease infinite;
+      color: #ffffff;
+      border: none;
+      padding: 15px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes gradShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Designer Credit Footer */
+    .designer-credit {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      padding-top: 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .designer-credit span {
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+    }
+
+    /* Game View */
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .player-tag {
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .grammar-pill {
+      background: rgba(129, 140, 248, 0.14);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    /* Chat Feed Box */
+    .chat-feed {
+      background: rgba(9, 13, 26, 0.78);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      position: relative;
+    }
+
+    .incoming-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .bubble-in {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 10px 14px;
+      border-radius: 16px 16px 16px 4px;
+      max-width: 85%;
+      font-size: 0.91rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+      animation: popBubble 0.25s ease;
+    }
+
+    .sender-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .bubble-out {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.85), rgba(49, 46, 129, 0.85));
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      padding: 13px 15px;
+      border-radius: 16px 16px 4px 16px;
+      max-width: 94%;
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.55;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(30, 58, 138, 0.3);
+      animation: popBubble 0.3s ease;
+    }
+
+    @keyframes popBubble {
+      from { opacity: 0; transform: scale(0.95) translateY(4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .target-slot {
+      display: inline-block;
+      min-width: 94px;
+      border-bottom: 2px dashed var(--cyan);
+      color: var(--cyan);
+      text-align: center;
+      padding: 0 6px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    /* Options List */
+    .choices-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-card {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-primary);
+      padding: 12px 15px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.16s ease;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.92);
+      border-color: var(--cyan);
+      transform: translateX(3px);
+      box-shadow: 0 4px 16px rgba(34, 211, 238, 0.15);
+    }
+
+    .choice-card:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .choice-card:disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+
+    .key-hint {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.7);
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    /* Neutral Feedback Card */
+    .intel-box {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      animation: viewIn 0.2s ease;
+    }
+
+    .intel-box.visible {
+      display: flex;
+    }
+
+    .intel-headline {
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--cyan);
+      letter-spacing: 0.3px;
+    }
+
+    .intel-note {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .shake-card {
+      animation: shakeAnim 0.36s ease;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* End View */
+    .summary-card {
+      background: rgba(9, 13, 26, 0.78);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-badge-end {
+      display: inline-block;
+      margin: 0 auto;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .score-big {
+      font-size: 2.9rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.05;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .metric-tile {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      padding: 11px;
+      border-radius: 14px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .metric-tile strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--text-primary);
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body class="notranslate">
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="app-shell" id="appShell">
+    <canvas id="fxCanvas"></canvas>
+
+    <div class="top-bar">
+      <div class="brand">
+        <span class="live-beacon"></span>
+        <span>CHAT PULSE</span>
+      </div>
+      <div class="hud-group">
+        <div class="hud-pill lives-pill" id="livesPill">❤️❤️❤️</div>
+        <div class="hud-pill combo-pill" id="comboPill">⚡ x1</div>
+        <div class="hud-pill">💎 <span id="scoreVal">0</span></div>
+        <button class="sound-btn" id="soundToggle" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <div class="timer-rail">
+      <div class="timer-bar" id="timerBar"></div>
+    </div>
+
+    <!-- START VIEW -->
+    <div class="view active" id="startView">
+      <div class="hero-panel">
+        <div class="chip-badge">Live Grammar Arena</div>
+        <h1 class="main-title">Present Continuous<br>Overdrive</h1>
+        <p class="sub-desc">Complete live chat messages against the clock. All subjects. Affirmative, Negative & Questions.</p>
+      </div>
+
+      <div class="name-box">
+        <label class="name-label" for="playerNameInput">Player Name</label>
+        <input type="text" id="playerNameInput" class="name-input" placeholder="Enter your full name..." maxlength="26" autocomplete="off" />
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-item">
+          <div class="feature-icon">❤️</div>
+          <div><strong>3 Lives System:</strong> Wrong replies or timeouts cost 1 life.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⚡</div>
+          <div><strong>15s Speed & Combo:</strong> Chain accurate hits up to <strong>x4</strong> points.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🧠</div>
+          <div><strong>Pure Skill Mode:</strong> Read the grammar — zero color hints.</div>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="startBtn">LAUNCH LIVE FEED 🚀</button>
+
+      <div class="designer-credit">Designed by <span>Ms.Ramezanzadeh</span></div>
+    </div>
+
+    <!-- GAME VIEW -->
+    <div class="view" id="gameView">
+      <div class="status-strip">
+        <span><span class="player-tag" id="hudPlayerName">PLAYER</span> • <span id="stepLabel">01 / 15</span></span>
+        <span class="grammar-pill" id="tagLabel">POSITIVE • I</span>
+      </div>
+
+      <div class="chat-feed">
+        <div class="incoming-row">
+          <div class="avatar" id="avatarBox">SD</div>
+          <div class="bubble-in">
+            <span class="sender-tag" id="senderLabel">@sara.dev</span>
+            <span id="incomingMsg">Can you hop on a quick call right now?</span>
+          </div>
+        </div>
+
+        <div class="bubble-out" id="outgoingMsg">
+          Sorry, I <span class="target-slot" id="slotSpan">______</span> my history essay at the moment.
+        </div>
+      </div>
+
+      <div class="choices-stack" id="choicesBox"></div>
+
+      <div class="intel-box" id="intelBox">
+        <div class="intel-headline" id="intelHead">TRANSMISSION SENT</div>
+        <div class="intel-note" id="intelNote"></div>
+      </div>
+    </div>
+
+    <!-- END VIEW -->
+    <div class="view" id="endView">
+      <div class="hero-panel">
+        <div class="chip-badge" id="endBadge">Session Complete</div>
+        <h2 class="main-title" id="rankHeading">GRAMMAR LEGEND</h2>
+      </div>
+
+      <div class="summary-card">
+        <div class="player-badge-end" id="endPlayerName">👤 PLAYER</div>
+        <span style="font-size: 0.76rem; font-weight: 800; letter-spacing: 1px; color: var(--text-secondary);">TOTAL SCORE</span>
+        <div class="score-big" id="finalScoreVal">0</div>
+        <div class="metrics-row">
+          <div class="metric-tile">ACCURACY<strong id="accVal">0%</strong></div>
+          <div class="metric-tile">MAX STREAK<strong id="streakVal">0</strong></div>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="restartBtn">PLAY AGAIN 🔄</button>
+
+      <div class="designer-credit">Designed by <span>Ms.Ramezanzadeh</span></div>
+    </div>
+  </div>
+
+  <script>
+    // Web Audio Sound Synthesizer
+    let soundEnabled = true;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContextClass();
+
+    function playFx(kind) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (kind === 'win') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.15);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.17);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.linearRampToValueAtTime(125, now + 0.22);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      }
+    }
+
+    // Particle Burst Engine
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      const rect = document.getElementById('appShell').getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function spawnParticles(x, y) {
+      resizeCanvas();
+      const palette = ['#22d3ee', '#818cf8', '#c084fc', '#fbbf24'];
+      for (let i = 0; i < 26; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 3 + Math.random() * 3.5,
+          alpha: 1,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.alpha *= 0.94;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // 100% English Question Pool
+    const pool = [
+      {
+        tag: "Positive • I",
+        sender: "@sara.dev",
+        avatar: "SD",
+        incoming: "Can you hop on a quick call right now?",
+        before: "Sorry, I ",
+        after: " my history essay at the moment.",
+        answer: "am writing",
+        options: ["am writing", "am writeing", "writing", "is writing"],
+        tip: "Subject 'I' takes 'am' + verb-ing. Drop the silent 'e' in 'write' -> writing."
+      },
+      {
+        tag: "Negative • I",
+        sender: "@max_gaming",
+        avatar: "MG",
+        incoming: "Are you joining our squad tonight?",
+        before: "No, I ",
+        after: " tonight. I have a math test tomorrow.",
+        answer: "am not playing",
+        options: ["am not playing", "amn't playing", "not playing", "don't playing"],
+        tip: "Negative with 'I' uses 'am not + verb-ing' (no contraction 'amn't')."
+      },
+      {
+        tag: "Question • You",
+        sender: "@liam_vlogs",
+        avatar: "LV",
+        incoming: "You look super focused over there!",
+        before: "What ",
+        after: " on your laptop right now?",
+        answer: "are you watching",
+        options: ["are you watching", "you are watching", "do you watching", "is you watching"],
+        tip: "Wh-question with 'you': Wh-word + are + you + verb-ing."
+      },
+      {
+        tag: "Positive • He",
+        sender: "@nina_art",
+        avatar: "NA",
+        incoming: "Where is Leo? Coach is looking for him.",
+        before: "He ",
+        after: " around the track to warm up.",
+        answer: "is running",
+        options: ["is running", "is runing", "running", "are running"],
+        tip: "'He' takes 'is' + verb-ing. Double the final 'n' in CVC verbs: run -> running."
+      },
+      {
+        tag: "Negative • He",
+        sender: "@omid_tech",
+        avatar: "OT",
+        incoming: "Is Amir still upset about the match?",
+        before: "No, he ",
+        after: " about it anymore. He's totally chill.",
+        answer: "isn't thinking",
+        options: ["isn't thinking", "not thinking", "doesn't thinking", "aren't thinking"],
+        tip: "Negative with 'he': 'is not / isn't + verb-ing'."
+      },
+      {
+        tag: "Question • She",
+        sender: "@tara_music",
+        avatar: "TM",
+        incoming: "I heard someone practicing piano upstairs.",
+        before: "",
+        after: " for the school concert today?",
+        answer: "Is she preparing",
+        options: ["Is she preparing", "She is preparing", "Does she preparing", "Are she preparing"],
+        tip: "Yes/No question with 'she': Is + she + verb-ing?"
+      },
+      {
+        tag: "Negative • She",
+        sender: "@dana_k",
+        avatar: "DK",
+        incoming: "Should I wait for Maya at the station?",
+        before: "Don't wait. She ",
+        after: " with us today.",
+        answer: "isn't coming",
+        options: ["isn't coming", "isn't comeing", "doesn't coming", "not coming"],
+        tip: "'She' takes 'isn't' + coming (drop silent 'e' before -ing)."
+      },
+      {
+        tag: "Positive • It",
+        sender: "@amir_photo",
+        avatar: "AP",
+        incoming: "Should we go to the skatepark now?",
+        before: "Not yet, look outside — it ",
+        after: " pretty hard!",
+        answer: "is raining",
+        options: ["is raining", "raining", "are raining", "is rainning"],
+        tip: "'It' takes 'is' + raining (do not double 'n' after two vowels 'ai')."
+      },
+      {
+        tag: "Question • It",
+        sender: "@net_support",
+        avatar: "NS",
+        incoming: "Did you restart your router?",
+        before: "Yeah, I did. ",
+        after: " properly on your screen now?",
+        answer: "Is it working",
+        options: ["Is it working", "It is working", "Does it working", "Are it working"],
+        tip: "Yes/No question with 'it': Is + it + verb-ing?"
+      },
+      {
+        tag: "Positive • We",
+        sender: "@coach_sam",
+        avatar: "CS",
+        incoming: "Team, update me on your status!",
+        before: "We ",
+        after: " the final slides for our presentation.",
+        answer: "are designing",
+        options: ["are designing", "is designing", "designing", "are designning"],
+        tip: "Subject 'We' takes 'are' + verb-ing."
+      },
+      {
+        tag: "Negative • We",
+        sender: "@kian_98",
+        avatar: "K9",
+        incoming: "Are you guys taking the subway home?",
+        before: "No, we ",
+        after: " the subway; my dad is picking us up.",
+        answer: "aren't taking",
+        options: ["aren't taking", "isn't taking", "don't taking", "aren't takeing"],
+        tip: "Negative with 'we': 'are not / aren't + taking'."
+      },
+      {
+        tag: "Question • We",
+        sender: "@elena_trip",
+        avatar: "ET",
+        incoming: "Check the map! That street looks familiar.",
+        before: "",
+        after: " in the right direction?",
+        answer: "Are we going",
+        options: ["Are we going", "We are going", "Do we going", "Is we going"],
+        tip: "Yes/No question with 'we': Are + we + verb-ing?"
+      },
+      {
+        tag: "Positive • They",
+        sender: "@noah_news",
+        avatar: "NN",
+        incoming: "What are your cousins doing in London?",
+        before: "They ",
+        after: " at a hotel near the river this week.",
+        answer: "are staying",
+        options: ["are staying", "is staying", "are staing", "staying"],
+        tip: "'They' takes 'are' + staying (keep 'y' before -ing)."
+      },
+      {
+        tag: "Negative • They",
+        sender: "@mia_studio",
+        avatar: "MS",
+        incoming: "Why is the group chat so quiet?",
+        before: "Because they ",
+        after: " to their phones right now.",
+        answer: "aren't listening",
+        options: ["aren't listening", "isn't listening", "don't listening", "not listening"],
+        tip: "Negative with 'they': 'aren't + verb-ing'."
+      },
+      {
+        tag: "Question • They",
+        sender: "@ryan_live",
+        avatar: "RL",
+        incoming: "I see Jake and Mia near the cafeteria.",
+        before: "Why ",
+        after: " so loudly over there?",
+        answer: "are they laughing",
+        options: ["are they laughing", "they are laughing", "do they laughing", "is they laughing"],
+        tip: "Wh-question with 'they': Why + are + they + verb-ing?"
+      },
+      {
+        tag: "Negative • You",
+        sender: "@dev_mentor",
+        avatar: "DM",
+        incoming: "I keep clicking run, but nothing happens!",
+        before: "Look at line 4 — you ",
+        after: " the right variable name.",
+        answer: "aren't using",
+        options: ["aren't using", "isn't using", "don't using", "aren't useing"],
+        tip: "Negative with 'you': 'aren't + using' (drop silent 'e' in use)."
+      },
+      {
+        tag: "Positive • Plural Noun",
+        sender: "@class_rep",
+        avatar: "CR",
+        incoming: "Is the science lab empty?",
+        before: "No, the students ",
+        after: " an experiment right now.",
+        answer: "are doing",
+        options: ["are doing", "is doing", "doing", "are doeing"],
+        tip: "'The students' = they -> takes 'are doing'."
+      },
+      {
+        tag: "Question • Singular Noun",
+        sender: "@home_cam",
+        avatar: "HC",
+        incoming: "Is everything okay in the living room?",
+        before: "Why ",
+        after: " on the floor like that?",
+        answer: "is the dog lying",
+        options: ["is the dog lying", "is the dog lieing", "are the dog lying", "does the dog lying"],
+        tip: "'The dog' = it -> takes 'is'. Verbs ending in '-ie' change to '-ying' (lie -> lying)."
+      }
+    ];
+
+    // Game State
+    let playerName = "";
+    let sessionList = [];
+    let idx = 0;
+    let lives = 3;
+    let score = 0;
+    let combo = 1;
+    let streak = 0;
+    let maxStreak = 0;
+    let hits = 0;
+    let answeredCount = 0;
+    let timerId = null;
+    let timeLeft = 15;
+    const LIMIT = 15;
+    let locked = false;
+
+    // Elements
+    const startView = document.getElementById('startView');
+    const gameView = document.getElementById('gameView');
+    const endView = document.getElementById('endView');
+    const playerNameInput = document.getElementById('playerNameInput');
+    const hudPlayerName = document.getElementById('hudPlayerName');
+    const endPlayerName = document.getElementById('endPlayerName');
+    const livesPill = document.getElementById('livesPill');
+    const scoreVal = document.getElementById('scoreVal');
+    const comboPill = document.getElementById('comboPill');
+    const timerBar = document.getElementById('timerBar');
+    const stepLabel = document.getElementById('stepLabel');
+    const tagLabel = document.getElementById('tagLabel');
+    const avatarBox = document.getElementById('avatarBox');
+    const senderLabel = document.getElementById('senderLabel');
+    const incomingMsg = document.getElementById('incomingMsg');
+    const outgoingMsg = document.getElementById('outgoingMsg');
+    const choicesBox = document.getElementById('choicesBox');
+    const intelBox = document.getElementById('intelBox');
+    const intelHead = document.getElementById('intelHead');
+    const intelNote = document.getElementById('intelNote');
+    const appShell = document.getElementById('appShell');
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function switchView(target) {
+      [startView, gameView, endView].forEach(v => v.classList.remove('active'));
+      target.classList.add('active');
+    }
+
+    function renderLives() {
+      const activeHearts = '❤️'.repeat(Math.max(0, lives));
+      const lostHearts = '🖤'.repeat(Math.max(0, 3 - lives));
+      livesPill.textContent = activeHearts + lostHearts;
+    }
+
+    function refreshHud() {
+      renderLives();
+      scoreVal.textContent = score;
+      comboPill.textContent = `⚡ x${combo}`;
+      comboPill.classList.remove('combo-boost');
+      void comboPill.offsetWidth;
+      if (combo > 1) comboPill.classList.add('combo-boost');
+    }
+
+    function beginSession() {
+      const rawName = playerNameInput.value.trim();
+      if (!rawName) {
+        playerNameInput.focus();
+        playerNameInput.style.borderColor = '#fbbf24';
+        appShell.classList.remove('shake-card');
+        void appShell.offsetWidth;
+        appShell.classList.add('shake-card');
+        return;
+      }
+
+      playerNameInput.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+      playerName = rawName;
+      hudPlayerName.textContent = playerName.toUpperCase();
+
+      sessionList = shuffle(pool).slice(0, 15);
+      idx = 0;
+      lives = 3;
+      score = 0;
+      combo = 1;
+      streak = 0;
+      maxStreak = 0;
+      hits = 0;
+      answeredCount = 0;
+      refreshHud();
+      switchView(gameView);
+      renderRound();
+    }
+
+    function renderRound() {
+      locked = false;
+      intelBox.classList.remove('visible');
+      const item = sessionList[idx];
+
+      const num = String(idx + 1).padStart(2, '0');
+      const total = String(sessionList.length).padStart(2, '0');
+      stepLabel.textContent = `${num} / ${total}`;
+      tagLabel.textContent = item.tag;
+      avatarBox.textContent = item.avatar;
+      senderLabel.textContent = item.sender;
+      incomingMsg.textContent = item.incoming;
+      outgoingMsg.innerHTML = `${item.before}<span class="target-slot" id="slotSpan">______</span>${item.after}`;
+
+      choicesBox.innerHTML = '';
+      const mixedOptions = shuffle(item.options);
+      const keys = ['A', 'B', 'C', 'D'];
+
+      mixedOptions.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-card';
+        btn.innerHTML = `<span>${opt}</span><span class="key-hint">${keys[i]}</span>`;
+        btn.onclick = (e) => submitChoice(opt, e.currentTarget);
+        choicesBox.appendChild(btn);
+      });
+
+      runTimer();
+    }
+
+    function runTimer() {
+      clearInterval(timerId);
+      timeLeft = LIMIT;
+      timerBar.style.width = '100%';
+
+      timerId = setInterval(() => {
+        timeLeft -= 0.1;
+        const pct = Math.max(0, (timeLeft / LIMIT) * 100);
+        timerBar.style.width = pct + '%';
+
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          onTimeout();
+        }
+      }, 100);
+    }
+
+    function submitChoice(chosen, btnEl) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timerId);
+      answeredCount++;
+
+      const item = sessionList[idx];
+      choicesBox.querySelectorAll('.choice-card').forEach(b => b.disabled = true);
+      document.getElementById('slotSpan').textContent = item.answer;
+
+      if (chosen === item.answer) {
+        playFx('win');
+        const rect = btnEl.getBoundingClientRect();
+        const shellRect = appShell.getBoundingClientRect();
+        spawnParticles(rect.left - shellRect.left + rect.width / 2, rect.top - shellRect.top + rect.height / 2);
+
+        const speedPts = Math.ceil(timeLeft) * 10;
+        const gained = (100 + speedPts) * combo;
+        score += gained;
+        streak++;
+        if (streak > maxStreak) maxStreak = streak;
+        hits++;
+        if (streak >= 2) combo = Math.min(4, combo + 1);
+
+        intelHead.textContent = `✓ SENT • +${gained} PTS (COMBO x${combo})`;
+      } else {
+        playFx('fail');
+        lives = Math.max(0, lives - 1);
+        combo = 1;
+        streak = 0;
+        appShell.classList.remove('shake-card');
+        void appShell.offsetWidth;
+        appShell.classList.add('shake-card');
+
+        intelHead.textContent = `✕ BLOCKED (-1 LIFE) • CORRECT: "${item.answer}"`;
+      }
+
+      refreshHud();
+      intelNote.textContent = item.tip;
+      intelBox.classList.add('visible');
+
+      setTimeout(advance, 2100);
+    }
+
+    function onTimeout() {
+      if (locked) return;
+      locked = true;
+      answeredCount++;
+      playFx('fail');
+
+      const item = sessionList[idx];
+      choicesBox.querySelectorAll('.choice-card').forEach(b => b.disabled = true);
+      document.getElementById('slotSpan').textContent = item.answer;
+
+      lives = Math.max(0, lives - 1);
+      combo = 1;
+      streak = 0;
+      refreshHud();
+
+      appShell.classList.remove('shake-card');
+      void appShell.offsetWidth;
+      appShell.classList.add('shake-card');
+
+      intelHead.textContent = `⏱ TIME EXPIRED (-1 LIFE) • CORRECT: "${item.answer}"`;
+      intelNote.textContent = item.tip;
+      intelBox.classList.add('visible');
+
+      setTimeout(advance, 2200);
+    }
+
+    function advance() {
+      if (lives <= 0) {
+        finishSession(true);
+        return;
+      }
+      idx++;
+      if (idx < sessionList.length) {
+        renderRound();
+      } else {
+        finishSession(false);
+      }
+    }
+
+    function finishSession(outOfLives) {
+      timerBar.style.width = '0%';
+      switchView(endView);
+
+      const denom = Math.max(1, answeredCount);
+      const acc = Math.round((hits / denom) * 100);
+      endPlayerName.textContent = `👤 ${playerName}`;
+      document.getElementById('finalScoreVal').textContent = score;
+      document.getElementById('accVal').textContent = `${acc}% (${hits}/${denom})`;
+      document.getElementById('streakVal').textContent = `${maxStreak} ⚡`;
+
+      const endBadge = document.getElementById('endBadge');
+      const rankHeading = document.getElementById('rankHeading');
+
+      if (outOfLives) {
+        endBadge.textContent = "Out of Lives";
+        rankHeading.textContent = "CONNECTION LOST";
+      } else {
+        endBadge.textContent = "Session Complete";
+        if (acc >= 85) {
+          rankHeading.textContent = "GRAMMAR LEGEND";
+        } else if (acc >= 60) {
+          rankHeading.textContent = "SHARP COMMUNICATOR";
+        } else {
+          rankHeading.textContent = "TRAINING COMPLETE";
+        }
+      }
+    }
+
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    playerNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') beginSession();
+    });
+
+    document.getElementById('startBtn').addEventListener('click', beginSession);
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      lives = 3;
+      renderLives();
+      switchView(startView);
+    });
+  </script>
+</body>
+</html>
